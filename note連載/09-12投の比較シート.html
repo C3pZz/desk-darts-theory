@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二組のダーツを比べる12投｜机上のダーツ論</title>
+<style>
+  :root { --ink:#192f37; --accent:#30547c; --tint:#edf3f8; --border:#84999c; --rust:#a33e12 }
+  * { box-sizing:border-box }
+  body { color:var(--ink); margin:0; background:#e7edec; font:10pt/1.6 "Yu Gothic",Meiryo,sans-serif }
+  main, nav { max-width:210mm; margin:auto }
+  main { padding:11mm 13mm 10mm; background:white }
+  nav { padding:3mm; display:flex; align-items:center; gap:3mm }
+  button { border:0; border-radius:4px; padding:2mm 4mm; font:inherit; font-weight:bold; color:white; background:var(--accent); cursor:pointer }
+  nav { flex-wrap:wrap }
+  button:disabled { opacity:.5; cursor:default }
+  #order { background:white; border:1px solid var(--accent); color:var(--accent) }
+  header, footer, .line, label { display:flex; align-items:center; justify-content:space-between; gap:2mm }
+  header { border-bottom:2px solid var(--accent); font-weight:bold; padding-bottom:1.5mm }
+  h1 { font-size:20pt; margin:3mm 0 2mm; line-height:1.4 }
+  h2 { margin:3mm 0 1.2mm; font-size:12.5pt; color:var(--accent) }
+  p { margin:0 }
+  label { white-space:nowrap; flex:1; min-width:0 }
+  input, select { font:inherit; color:inherit; border-radius:0; background:white; width:100%; min-width:0; padding:0 1mm; border:0; height:7.5mm }
+  input { border-bottom:1px solid var(--border) }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; background:var(--tint); color:var(--ink) }
+  .line { gap:5mm; margin:0 0 1mm }
+  aside { margin-top:3mm; border:1px solid var(--border); background:var(--tint); padding:2.5mm 3mm }
+  svg { display:block; width:100%; color:var(--accent) }
+  svg text { font-weight:bold; font-family:"Yu Gothic",Meiryo,sans-serif; font-size:13px; fill:var(--ink) }
+  table { width:100%; margin:2mm 0 0; table-layout:fixed; border-collapse:collapse; font-size:9pt; line-height:1.3 }
+  th, td { border:1px solid var(--border); text-align:center; padding:0 }
+  thead th, .config th { height:7.5mm; background:var(--tint) }
+  td input, td select { font-size:9pt; height:8mm; border:0; text-align:center; padding:0 .6mm }
+  tbody th { height:8mm; color:var(--accent) }
+  .throws tr:nth-child(3n+1) th, .throws tr:nth-child(3n+1) td { border-top:1.5px solid var(--accent) }
+  .summary { border-left:3px solid var(--accent); padding:1.3mm 2.5mm; background:var(--tint); font-size:9.5pt; margin:2.5mm 0 1mm; font-weight:bold }
+  .summary span { display:block }
+  .notes label { margin-top:1mm }
+  footer { border-top:1px solid var(--border); color:#455e64; margin-top:3mm; padding-top:1.5mm; font-size:8.8pt }
+  .no-peer { background:var(--tint); font-size:8.5pt }
+  @media screen and (max-width:760px) {
+    body { font-size:15px }
+    main { padding:15px }
+    nav, header, .line, footer { flex-direction:column; align-items:stretch; gap:6px }
+    nav { font-size:13px }
+    h1 { font-size:23px }
+    h2 { margin-top:22px }
+    .diagram { overflow-x:auto }
+    .diagram::before { content:"図は横にスクロールできます →"; display:block; font-size:12px; color:var(--accent) }
+    svg { min-width:570px }
+    input, select, td input, td select { font-size:16px; min-height:40px }
+    table, thead, tbody, tr, th, td { display:block; width:auto; border:none }
+    thead, colgroup { display:none }
+    tr { border:1px solid var(--border); margin:10px 0 }
+    tbody th, .config tbody th { background:var(--tint); height:auto; padding:6px; font-size:15px }
+    .throws tr:nth-child(3n+1) th, .throws tr:nth-child(3n+1) td { border-top:none }
+    td { display:flex; align-items:center; border-top:1px solid #c3cecd; font-size:14px; min-height:36px; padding:1px 8px }
+    td::before { content:attr(data-label); flex:0 0 36%; text-align:left }
+    .no-peer { font-size:14px; background:white }
+    .notes label { display:block; white-space:normal }
+    .notes input { display:block }
+  }
+  @page { size:A4; margin:0 }
+  @media print {
+    body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+    main { width:210mm } nav { display:none }
+    select { appearance:none; text-align-last:center }
+    input, select { background:transparent }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <button type="button" onclick="window.print()">印刷・PDFに保存</button>
+  <button type="button" id="order">Bから始める</button>
+  <span>投球欄に記入する前に順番を選べます。</span>
+  <span>入力は自動保存されません。閉じる前に印刷またはPDFに保存してください。</span>
+</nav>
+<main>
+  <header><span>机上のダーツ論　／　第9回</span><span>シャフト・ポイント・バレルの比較</span></header>
+  <h1>二組のダーツを比べる12投</h1>
+  <div class="line"><label>日付<input maxlength="10"></label><label>ボード<input maxlength="10"></label><label>狙い<input maxlength="10"></label></div>
+  <label>今回確かめたいこと<input maxlength="37"></label>
+  <aside>
+    <div class="diagram">
+    <svg viewBox="0 0 670 84" role="img" aria-label="ダーツの先端からバレルの前までを①、バレルの後ろから羽の付け根までを②とし、バランスの取れる場所に③の印を付けた模式図。">
+      <path d="M46 37 71 10H120L164 37 120 64H71Z" fill="#86a9c5"/>
+      <path d="M47 37H319" stroke="currentColor" stroke-width="6"/>
+      <path d="M310 26H467L489 34V40L467 48H310Q297 37 310 26Z" fill="currentColor"/>
+      <path d="M489 37H622" stroke="#33434c" stroke-width="3"/>
+      <path d="M321 27V47M327 27V47M333 27V47M365 27V47M371 27V47M377 27V47M433 27V47M439 27V47M445 27V47M451 27V47" stroke="white" stroke-width="2"/>
+      <path d="M164 16V29M164 22H304M304 16V29 M489 16V29M489 22H622M622 16V29" stroke="#8b411b" stroke-width="1.5"/>
+      <path d="M397 51 407 62H387Z" fill="#a33e12"/>
+      <g text-anchor="middle"><text x="555" y="14">① 先端の出ている長さ</text><text x="235" y="14">② 羽までの間隔</text><text x="397" y="78">③ 釣り合う位置の目印</text></g>
+    </svg>
+    </div>
+  </aside>
+  <table class="config" aria-label="二組の仕様">
+    <colgroup><col style="width:7%"><col style="width:31%"><col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:24%"></colgroup>
+    <thead><tr><th>組</th><th>替えた部品・仕様</th><th>総重量 g/本</th><th>① mm</th><th>② mm</th><th>③ 釣り合う位置</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <h2><span id="sequence">A・B・B・A</span>の順で、3本投げるたびに抜く</h2>
+  <p>各ラウンドの1本目を先に比較。「狙い」は狙った区画に残ったか。「接触」は触れた場所を選び、接触自体が分からなければ「接触不明」、場所だけ分からなければ「部位不明」。</p>
+  <table class="throws" aria-label="投球ごとの記録">
+    <colgroup><col style="width:9%"><col style="width:14%"><col style="width:14%"><col style="width:17%"><col style="width:16%"><col style="width:13%"><col style="width:17%"></colgroup>
+    <thead><tr><th>組・投</th><th>離れ際</th><th>盤面手前</th><th>接触</th><th>着弾・落下</th><th>狙い</th><th>気づき</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="summary" aria-live="polite"></div>
+  <div class="notes">
+    <label>1・10投目と4・7投目の違い<input maxlength="31"></label>
+    <label>次に順番を逆にして確かめること<input maxlength="31"></label>
+  </div>
+  <footer><span>重さは組み上げた一本分。矢先の向きは水平を基準にする。分からない値は「不明」。</span><strong>12投の記録</strong></footer>
+</main>
+<script>
+  const table = document.querySelector('.throws');
+  const summary = document.querySelector('.summary');
+  const names = Array.from(table.querySelectorAll('thead th'), cell => cell.textContent);
+  const contactOptions = ['相手なし','触れず','接触不明','羽','羽の根元','シャフト','リング','バレル','先端','部位不明'];
+  const fields = [['上向き','水平','下向き','不明'],['上向き','水平','下向き','不明'],contactOptions,7,['入った','外れた','不明'],8];
+  const records = [];
+  const spacing = '　　　';
+  function addControl(row, title, def, id, fixed) {
+    const cell = row.insertCell();
+    cell.dataset.label = title;
+    if (fixed) {
+      cell.className = 'no-peer';
+      cell.textContent = fixed;
+      return null;
+    }
+    const control = document.createElement(typeof def === 'number' ? 'input' : 'select');
+    control.setAttribute('aria-label', id + ' ' + title);
+    if (control.tagName === 'SELECT') {
+      control.add(new Option('', ''));
+      for (const option of def) control.add(new Option(option, option));
+    } else {
+      control.maxLength = def;
+    }
+    cell.append(control);
+    return control;
+  }
+  const config = document.querySelector('.config');
+  const labels = Array.from(config.querySelectorAll('thead th'), cell => cell.textContent);
+  for (const key of ['A','B']) {
+    const row = config.tBodies[0].insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = key;
+    row.append(th);
+    [15,6,5,5,11].forEach((def,j) => addControl(row,labels[j+1],def,key+'組'));
+  }
+  const order = document.querySelector('#order');
+  let sequence = 'ABBA';
+  for (let i = 1; i <= 12; i++) {
+    const key = sequence[Math.floor((i-1)/3)];
+    const row = table.tBodies[0].insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = key + ' ' + i;
+    row.append(th);
+    const cells = fields.map((def, j) => addControl(row,names[j+1],def,i+'投目',
+      i % 3 === 1 && j === 2 ? '相手なし' : null));
+    records.push({key,th,part:cells[2],zone:cells[4]});
+  }
+  order.addEventListener('click', () => {
+    sequence = sequence === 'ABBA' ? 'BAAB' : 'ABBA';
+    document.querySelector('#sequence').textContent = [...sequence].join('・');
+    order.textContent = sequence[1] + 'から始める';
+    records.forEach((record,i) => {
+      record.key = sequence[Math.floor(i/3)];
+      record.th.textContent = record.key + ' ' + (i+1);
+    });
+    update();
+  });
+  table.addEventListener('input', update);
+  function update() {
+    order.disabled = [...table.querySelectorAll('input,select')].some(field => field.value);
+    const rows = [];
+    for (const key of ['A','B']) {
+      const filled = records.filter(r => r.key === key && r.part && r.part.value);
+      const touches = filled.filter(r => contactOptions.indexOf(r.part.value) >= 3);
+      const hits = touches.filter(r => r.zone.value === '入った').length;
+      const missing = touches.filter(r => !r.zone.value || r.zone.value === '不明').length;
+      const unknown = filled.filter(r => r.part.value === '接触不明').length;
+      rows.push(key + (filled.length
+        ? '　接触 ' + touches.length + '本　うち狙いに残った ' + hits + '本 ／ 結果不明・未記入 ' + missing + '本　｜　接触不明 ' + unknown + '本　記入 ' + filled.length + '/4'
+        : '　接触' + spacing + '本　うち狙いに残った' + spacing + '本 ／ 結果不明' + spacing + '本　｜　接触不明' + spacing + '本'));
+    }
+    summary.replaceChildren(...rows.map(message => {
+      const line = document.createElement('span');
+      line.textContent = message;
+      return line;
+    }));
+  }
+  table.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  window.addEventListener('beforeprint', update);
+  update();
+</script>
+</body>
+</html>
