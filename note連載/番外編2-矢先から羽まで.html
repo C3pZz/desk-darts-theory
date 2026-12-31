@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矢先から羽まで｜机上のダーツ論 番外編2</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; color: #142e32; background: #eeefea; }
+  body { margin: 0; }
+  main { max-width: 930px; margin: auto; padding: 26px 20px 36px; }
+  h1 { font-size: clamp(21px,4vw,29px); margin: 8px 0; }
+  p { margin: 10px 0 18px; line-height: 1.75; }
+  nav, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, a { font: inherit; color: inherit; text-underline-offset: 4px; }
+  button { border: 1px solid #9daeab; background: #fff; padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #153a3e; color: #fff; border-color: #153a3e; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #066db2; outline-offset: 3px; }
+  figure { margin: 16px 0; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #132f32; }
+  svg .num { font-family: "Arial", sans-serif; font-variant-numeric: tabular-nums; }
+  .actions { justify-content: space-between; }
+  #paper { display: none; }
+  @media(max-width: 540px) { main { padding: 12px; } button { font-size: 14px; padding: 8px; } figure { margin: 14px -8px; } }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    :root, body { width: 210mm; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    main { display: none; }
+    #paper { display: block; margin: 0; padding: 0; width: 210mm; }
+    #paper svg { width: 210mm; height: 296mm; }
+  }
+</style>
+<main>
+  <h1>矢先から羽の付け根まで</h1>
+  <p>矢先をそろえて、羽の位置を見比べます。ボードに刺す前の寸法です。</p>
+  <nav aria-label="見比べる二本">
+    <button data-pair="soft" aria-pressed="true">ソフトで6 mm短く</button>
+    <button data-pair="both" aria-pressed="false">ソフトとスティール</button>
+    <button data-pair="steel" aria-pressed="false">スティールで7 mm短く</button>
+  </nav>
+  <figure id="diagram" aria-live="polite"></figure>
+  <div class="actions">
+    <button id="print">4通りの寸法をA4で印刷</button>
+    <a id="back" href="note貼り付け用.html#best-soft">原稿に戻る</a>
+  </div>
+  <p>紙の上で実物と比べるときは、A4縦、倍率100％で印刷し、用紙右下の確認線が50 mmあるか定規で確かめてください。</p>
+</main>
+<div id="paper"></div>
+<script>
+  const rigs = {
+    M: {label:'ソフト　コンドル M', nose:24.52, barrel:40, shaft:27.5, hue:'#087565', shade:'#064944'},
+    S: {label:'ソフト　コンドル S', nose:24.52, barrel:40, shaft:21.5, hue:'#087565', shade:'#064944'},
+    370: {label:'スティール　ロック スリム 370', nose:32, barrel:50.8, shaft:37, hue:'#b84329', shade:'#76271f'},
+    300: {label:'スティール　ロック スリム 300', nose:32, barrel:50.8, shaft:30, hue:'#b84329', shade:'#76271f'}
+  };
+  const pairs = {
+    soft: ['M','S','ソフト編','MからSへ。羽は6 mm前へ'],
+    both: ['M','370','スティール編','スティールの羽は約28 mm後ろ'],
+    steel: ['370','300','スティール編','370から300へ。羽は7 mm前へ']
+  };
+  const total = r => +(r.nose + r.barrel + r.shaft).toFixed(2);
+  const line = (x,y,X,Y,c='#b3c3bf',w=1,extra='') => '<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>';
+  const text = (x,y,s,size,weight=500,anchor='start',color='#142f32',cls='') =>
+    '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'" style="fill:'+color+'" class="'+cls+'">'+s+'</text>';
+  function definitions(key) {
+    const stops = ['#4f6267','#b3c1c3','#fafbfa','#b5c3c6','#6f8287','#45575d','#91a2a6'];
+    return '<defs><linearGradient id="metal'+key+'" x2="0" y2="1">'+stops.map((c,i)=>'<stop offset="'+i/6+'" stop-color="'+c+'"/>').join('')+'</linearGradient></defs>';
+  }
+  // Dimensions along the centreline are in millimetres. Widths and vanes are schematic.
+  function dart(r,x,y,scale,key) {
+    const soft = r.nose < 30, a = r.nose, b = a+r.barrel, t = total(r);
+    const metal = 'url(#metal'+key+')';
+    let d = '<g transform="translate('+x+' '+y+') scale('+scale+')">';
+    d += soft
+      ? '<path d="M0 0Q0 -.75 1.8 -.85L16 -1.44L19 -2.3H21L21.6 -2.64H24.52V2.64H21.6L21 2.3H19L16 1.44L1.8 .85Q0 .75 0 0" fill="#283e40"/>'+line(3,-.32,16,-.73,'#91a4a1',.26)
+      : '<path d="M0 0L5 -1.15H32V1.15H5Z" fill="'+metal+'" stroke="#4c6066" stroke-width=".15"/>';
+    d += '<g transform="translate('+a+' 0)"><path d="M0 -2L3 -3.25H'+(r.barrel-1.3)+'L'+r.barrel+' -2.73V2.73L'+(r.barrel-1.3)+' 3.25H3L0 2Z" fill="'+metal+'" stroke="#536769" stroke-width=".16"/>';
+    for (let i=4;i<r.barrel-2;i+=1.6) {
+      if(Math.abs(i-r.barrel*.55)<3.2) continue;
+      d+=line(i,-3.18,i,3.18,'#31474b',.49)+line(i+.38,-3.14,i+.38,3.14,'#f5f7f4',.18);
+    }
+    d+=line(r.barrel*.55,-3.2,r.barrel*.55,3.2,r.hue,1.2)+'</g>';
+    d+='<path d="M'+b+' -2.6Q'+(b+6)+' -1.25 '+(b+10)+' -1.25L'+t+' -1.5V1.5L'+(b+10)+' 1.25Q'+(b+6)+' 1.25 '+b+' 2.6Z" fill="'+(soft?r.hue:'#21383b')+'"/>';
+    d+='<g transform="translate('+t+' 0)"><path d="M0 -1.5L11 -12Q13 -14 17 -14L29 -14L39 0L29 14H17Q13 14 11 12L0 1.5Z" fill="'+r.hue+'"/>';
+    d+='<path d="M0 0L39 0L29 14H17Q13 14 11 12L0 1.5Z" fill="'+r.shade+'"/>';
+    d+='<path d="M0 0L15 -3.5L35 -3.5L39 0L35 3.5H15Z" fill="#fff" opacity=".22"/>'+line(0,0,39,0,'#f9fcf8',.24);
+    if(!soft)d+='<path d="M0 -1.9H2.5L3.5 0L2.5 1.9H0Z" fill="'+metal+'"/>';
+    return d+'</g></g>';
+  }
+  function draw(pair) {
+    const [ka,kb,part,title]=pairs[pair], list=[rigs[ka],rigs[kb]];
+    const x=66,k=5.55, sum=list.map(r=>x+total(r)*k), axis='#506a69';
+    let out=definitions('display')+'<rect width="1000" height="818" fill="#fffef9"/>';
+    out+=text(56,56,'机上のダーツ論　／　番外編2　'+part,24,700,'start',list[1].hue)+text(944,56,'単位  mm',23,500,'end',axis);
+    out+=text(54,126,title,47,800)+line(56,158,944,158,'#193c3b',2);
+    const lo=Math.min(...sum), hi=Math.max(...sum), tint=list[1].hue, dash='stroke-dasharray="5 7"';
+    for(const [top,bottom] of [[246,308],[310,365],[445,459],[516,634]]) {
+      out+=line(x,top,x,bottom,'#607d78',2,dash);
+      sum.forEach((pos,j)=>{out+=line(pos,top,pos,bottom,list[j].hue,2,dash)});
+    }
+    out+='<rect x="'+lo+'" y="310" width="'+(hi-lo)+'" height="275" fill="'+tint+'" opacity=".055"/>';
+    out+=line(lo,452,hi,452,tint,3);
+    const dir=sum[0]<sum[1]?1:-1;
+    out+='<path d="M'+sum[1]+' 452l'+(-dir*12)+' -7v14Z" fill="'+tint+'"/>';
+    list.forEach((r,i)=>{
+      const y=310+275*i, ends=[0,r.nose,r.nose+r.barrel,total(r)].map(n=>x+n*k);
+      out+=text(56,y-96,r.label,31,750,'start',r.hue)+text(944,y-96,'矢先から羽まで　'+total(r)+' mm',26,650,'end');
+      out+=dart(r,x,y,k,'display');
+      out+=line(x,y+48,ends[3],y+48,axis,2);
+      ends.forEach(pos=>{out+=line(pos,y+24,pos,y+57,axis,1.6)});
+      [r.nose,r.barrel,r.shaft].forEach((n,j)=>{
+        const centre=(ends[j]+ends[j+1])/2;
+        out+=text(centre,y+86,n,32,700,'middle','#132f32','num');
+        out+=text(centre,y+119,[r.nose<30?'チップ':'ポイント','バレル','シャフト'][j],25,600,'middle',axis);
+      });
+    });
+    out+=line(56,739,944,739,'#b6c8c3',2)+text(56,785,'矢先をそろえ、羽の付け根までを比較。太さと羽の形は模式図。',25,500,'start',axis);
+    const alt=title+'。'+list.map(r=>r.label+' は '+[r.nose,r.barrel,r.shaft].join(' ＋ ')+' ＝ '+total(r)+' mm').join('。');
+    document.getElementById('diagram').innerHTML='<svg viewBox="0 0 1000 818" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+alt+'">'+out+'</svg>';
+    document.querySelectorAll('[data-pair]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pair===pair)));
+    document.getElementById('back').href='note貼り付け用.html#best-'+(pair==='soft'?'soft':'steel');
+  }
+  function paper() {
+    let s=definitions('sheet'), axis='#476664';
+    s+=text(15,15,'机上のダーツ論　／　番外編2',3.7,700,'start','#087565');
+    s+=text(15,28,'矢先から羽の付け根まで',7.5,800);
+    s+=text(195,27,'実寸で比べる　　単位 mm',3.6,600,'end');
+    s+=text(15,38,'矢先を左の0に合わせて、組んだダーツを横に寝かせます。縦の点線が羽の付け根です。',3.65);
+    s+=line(15,45,195,45,axis,.45);
+    const x=21;
+    for(let i=0;i<=160;i++){
+      const h=i%10===0?4:i%5===0?2.5:1.4;
+      s+=line(x+i,53,x+i,53+h,axis,.16);
+      if(i%10===0)s+=text(x+i,51.3,i,2.85,500,'middle',axis,'num');
+    }
+    ['M','S','370','300'].forEach((key,i)=>{
+      const r=rigs[key], y=82+47*i, end=x+total(r);
+      s+=text(15,y-17,r.label,4.4,700,'start',r.hue)+text(195,y-17,[r.nose,r.barrel,r.shaft].join('  +  ')+'   =   '+total(r)+' mm',4.5,700,'end','#132f32','num');
+      s+=line(x,y-12,x,y+14,axis,.29)+line(end,y-15,end,y+15,r.hue,.3,'stroke-dasharray="1 1"');
+      s+=dart(r,x,y,1,'sheet')+line(15,y+20,195,y+20,'#afc3be',.24);
+    });
+    s+=text(15,252,'ソフトはネジ山を除いたチップ、スティールはバレルから出たポイントの長さで計算。',3.5);
+    s+=text(15,259,'長さは組み合わせの目安です。太さ、羽の形と大きさ、握りの刻みは模式図です。',3.5);
+    s+=text(15,274,'A4縦、倍率100％で印刷。右の線が50 mmか確認してください。',3.5,650);
+    s+=line(145,273,195,273,'#162e32',.45)+line(145,271,145,275,'#162e32',.45)+line(195,271,195,275,'#162e32',.45)+text(170,279,'50 mm',3.5,600,'middle');
+    document.getElementById('paper').innerHTML='<svg viewBox="0 0 210 296" xmlns="http://www.w3.org/2000/svg" aria-label="4通りの組み合わせの実寸図">'+s+'</svg>';
+  }
+  function refresh(){draw(Object.hasOwn(pairs,location.hash.slice(1))?location.hash.slice(1):'soft')}
+  document.querySelectorAll('[data-pair]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.pair}));
+  window.addEventListener('hashchange',refresh);
+  document.getElementById('print').addEventListener('click',()=>window.print());
+  refresh();
+  paper();
+</script>
+</html>
